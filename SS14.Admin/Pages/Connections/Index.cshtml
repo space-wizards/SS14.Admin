@@ -8,7 +8,7 @@
 }
 
 <form asp-page="./Index" asp-all-route-data="@Model.AllRouteData.ShallowClone()" method="get" class="container mb-3">
-    @FormHiddenRoutes.Make(Model.AllRouteData, "search", "showAccepted", "showBanned", "showWhitelist", "showFull", "showPanic")
+    @FormHiddenRoutes.Make(Model.AllRouteData, "search", "showAccepted", "showBanned", "showWhitelist", "showFull", "showPanic", "showBabyJail", "showIPChecks", "showNoHwid")
     <div class="form-group row">
         <label class="col-md-3" for="searchBar">Search:</label>
         <div class="col-md-7">
@@ -48,8 +48,8 @@
             <label class="form-check-label" for="showIPChecks">IP Checks</label>
         </div>
         <div class="form-check col">
-            <input type="checkbox" class="form-check-input" id="showNoHwId" name="showNoHwId" @(Model.ShowNoHwid ? "checked" : "") value="true">
-            <label class="form-check-label" for="showNoHwId">No HWID</label>
+            <input type="checkbox" class="form-check-input" id="showNoHwid" name="showNoHwid" @(Model.ShowNoHwid ? "checked" : "") value="true">
+            <label class="form-check-label" for="showNoHwid">No HWID</label>
         </div>
     </div>
 </form>
