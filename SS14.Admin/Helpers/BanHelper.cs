@@ -47,6 +47,7 @@ public sealed class BanHelper
     private IQueryable<BanJoin> CreateBanJoin()
     {
         return _dbContext.Ban
+            .AsNoTracking()
             .AsSplitQuery()
             .Include(b => b.Unban)
             .Include(b => b.Players)
@@ -54,10 +55,10 @@ public sealed class BanHelper
             .Include(b => b.Hwids)
             .Include(b => b.Roles)
             .Include(b => b.Rounds)
-            .LeftJoin(_dbContext.Player,
+            .LeftJoin(_dbContext.Player.AsNoTracking(),
                 ban => ban.BanningAdmin, admin => admin.UserId,
                 (ban, admin) => new { ban, admin })
-            .LeftJoin(_dbContext.Player,
+            .LeftJoin(_dbContext.Player.AsNoTracking(),
                 ban => ban.ban.Unban!.UnbanningAdmin, unbanAdmin => unbanAdmin.UserId,
                 (ban, unbanAdmin) => new BanJoin
                 {
