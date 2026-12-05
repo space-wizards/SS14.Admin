@@ -17,22 +17,23 @@ public static class SearchHelper
 
         search = search.Trim();
 
-        var normalized = search.ToUpperInvariant();
-        Expression<Func<ConnectionLog, bool>> expr = u => u.UserName.ToUpper().Contains(normalized);
-
         if (Guid.TryParse(search, out var guid))
-            CombineSearch(ref expr, u => u.UserId == guid);
+            return query.Where(u => u.UserId == guid);
 
-        if (user.IsInRole(Constants.PIIRole) && IPHelper.TryParseCidr(search, out var cidr))
-            CombineSearch(ref expr, u => EF.Functions.Contains(cidr, u.Address));
+        if (user.IsInRole(Constants.PIIRole))
+        {
+            if (IPAddress.TryParse(search, out var ip))
+                return query.Where(u => u.Address.Equals(ip));
 
-        if (user.IsInRole(Constants.PIIRole) && IPAddress.TryParse(search, out var ip))
-            CombineSearch(ref expr, u => u.Address.Equals(ip));
+            if (IPHelper.TryParseCidr(search, out var cidr))
+                return query.Where(u => EF.Functions.Contains(cidr, u.Address));
 
-        if (user.IsInRole(Constants.PIIRole) && ImmutableTypedHwid.TryParse(search, out var hwid))
-            CombineSearch(ref expr, u => u.HWId!.Type == hwid.Type && u.HWId.Hwid == hwid.Hwid.ToArray());
+            if (ImmutableTypedHwid.TryParse(search, out var hwid))
+                return query.Where(u => u.HWId!.Type == hwid.Type && u.HWId.Hwid == hwid.Hwid.ToArray());
+        }
 
-        return query.Where(expr);
+        var normalized = search.ToUpperInvariant();
+        return query.Where(u => u.UserName.ToUpper().Contains(normalized));
     }
 
     private static Expression<Func<BanHelper.BanJoin, bool>> MakeCommonBanSearchExpression(
