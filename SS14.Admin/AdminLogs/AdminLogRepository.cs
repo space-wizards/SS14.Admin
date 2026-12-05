@@ -54,9 +54,8 @@ public static class AdminLogRepository
         };
 
         var query = $@"
-        SELECT a.admin_log_id, a.date, a.impact, a.json, a.message, a.type, r.round_id, s.server_id, s.name FROM admin_log AS a
-            INNER JOIN round AS r ON a.round_id = r.round_id
-            INNER JOIN server AS s ON r.server_id = s.server_id
+        SELECT a.round_id, a.admin_log_id, a.date, a.impact, a.json, a.message, a.type FROM admin_log AS a
+            {(serverName != null ? "INNER JOIN round AS r ON a.round_id = r.round_id INNER JOIN server AS s ON r.server_id = s.server_id" : "")}
             {(playerUserId != null ? "INNER JOIN admin_log_player AS p ON p.log_id = a.admin_log_id" : "")}
             WHERE
                 {(fromDateValue != null && toDateValue != null ? "a.date BETWEEN #::timestamp with time zone AND #::timestamp with time zone AND" : "")}
@@ -64,15 +63,23 @@ public static class AdminLogRepository
                 {(serverName != null ? "s.name = # AND" : "")}
                 {(typeInt != null ? "a.type = #::integer AND" : "")}
                 {(search != null ? $"{TextSearchForContext(context)} AND" : "")}
-                {(roundId != null ? "r.round_id = #::integer AND" : "")}
+                {(roundId != null ? "a.round_id = #::integer AND" : "")}
                 {(severity != null ? "a.impact = #::integer AND" : "")}
                 TRUE
             ORDER BY {sortStatement} DESC
             LIMIT #::bigint OFFSET #::bigint
         ";
 
-        var result = adminLogs.FromSqlRaw(EnumerateParameters(query), values.ToArray());
-        return await result.ToListAsync();
+        // Load round/server for the page only after the limit.
+        var result = adminLogs.FromSqlRaw(EnumerateParameters(query), values.ToArray())
+            .Include(log => log.Round)
+            .ThenInclude(round => round.Server);
+
+        var ordered = sort == LogsIndexModel.OrderColumn.Impact
+            ? result.OrderByDescending(log => log.Impact)
+            : result.OrderByDescending(log => log.Date);
+
+        return await ordered.ToListAsync();
     }
 
     public static async Task<Player?> FindPlayerByName(DbSet<Player> players, string name)
