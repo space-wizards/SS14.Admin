@@ -58,11 +58,14 @@ public class LogsIndexModel : PageModel
             string? search,
             int? roundId,
             string? player,
+            string? server,
             string? type,
             int? severity,
             int? countselect
         )
         {
+            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+
             //Converts "any" to null in order to correctly use FindAdminLogs()
             SeveritySearch = severity != -2 ? severity : null;
 
@@ -73,12 +76,15 @@ public class LogsIndexModel : PageModel
 
             if (countselect != null) PerPage = (int)countselect;
 
+            ServerSearch = string.IsNullOrWhiteSpace(server) ? null : server.Trim();
+
             //Add all search params to AllRouteData
             AllRouteData.Add("fromDate", FromDate.ToString("yyyy-MM-dd"));
             AllRouteData.Add("toDate", ToDate.ToString("yyyy-MM-dd"));
             AllRouteData.Add("search", search);
             AllRouteData.Add("roundId", roundId.ToString());
             AllRouteData.Add("player", player);
+            AllRouteData.Add("server", server);
             AllRouteData.Add("type", type);
             AllRouteData.Add("severity", severity.ToString());
             AllRouteData.Add("countselect", countselect.ToString());

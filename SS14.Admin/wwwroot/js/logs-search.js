@@ -23,6 +23,17 @@ $(document).ready(function() {
     });
 });
 
+//Server
+$(document).ready(function() {
+    let x = $('#server');
+    if (context.parameters.has("server")) x.val(context.parameters.get("server"));
+    x.change(function() {
+        var input = $(this);
+        var currentValue = input.val();
+        context.updateQuery("server",currentValue);
+    });
+});
+
 //Player
 $(document).ready(function() {
     let x = $('#player');
@@ -39,7 +50,7 @@ $(document).ready(function() {
 //Severity
 $(document).ready(function() {
     let x = $('#severitySelect');
-    if (context.parameters.has("severitySelect")) x.val(context.parameters.get("severity"));
+    if (context.parameters.has("severity")) x.val(context.parameters.get("severity"));
     x.change(function() {
         var input = $(this);
         var currentValue = input.val();
