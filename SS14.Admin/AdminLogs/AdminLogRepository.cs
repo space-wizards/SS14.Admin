@@ -77,7 +77,9 @@ public static class AdminLogRepository
 
     public static async Task<Player?> FindPlayerByName(DbSet<Player> players, string name)
     {
-        return await players.FromSqlRaw("SELECT * FROM player WHERE last_seen_user_name = {0}", name).SingleOrDefaultAsync();
+        return await players
+            .AsNoTracking()
+            .FirstOrDefaultAsync(player => player.LastSeenUserName == name);
     }
 
     private static string TextSearchForContext(ServerDbContext context)

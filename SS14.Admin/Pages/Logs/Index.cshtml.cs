@@ -66,7 +66,15 @@ public class LogsIndexModel : PageModel
             //Converts "any" to null in order to correctly use FindAdminLogs()
             SeveritySearch = severity != -2 ? severity : null;
 
-            var playerUserId = AdminLogRepository.FindPlayerByName(_dbContext.Player, player!).Result?.UserId.ToString();
+            string? playerUserId = null;
+            if (!string.IsNullOrWhiteSpace(player))
+            {
+                player = player.Trim();
+                playerUserId = Guid.TryParse(player, out var parsedUserId)
+                    ? parsedUserId.ToString()
+                    : (await AdminLogRepository.FindPlayerByName(_dbContext.Player, player))?.UserId.ToString();
+
+            }
 
             //if you you leave the type filter as "" it just defaults to uknown as the type witch fucking breaks everything
             TypeSearch = CreateTypeFromValue(type);
@@ -82,6 +90,10 @@ public class LogsIndexModel : PageModel
             AllRouteData.Add("type", type);
             AllRouteData.Add("severity", severity.ToString());
             AllRouteData.Add("countselect", countselect.ToString());
+
+            // Don't show any logs if the player doesn't exist.
+            if (!string.IsNullOrWhiteSpace(player) && playerUserId == null)
+                return;
 
             Items = await AdminLogRepository.FindAdminLogs(
                 _dbContext,
