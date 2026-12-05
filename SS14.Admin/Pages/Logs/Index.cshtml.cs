@@ -73,6 +73,9 @@ public class LogsIndexModel : PageModel
 
             if (countselect != null) PerPage = (int)countselect;
 
+            PerPage = Math.Clamp(PerPage, 1, 500);
+            PageIndex = Math.Max(0, PageIndex);
+
             //Add all search params to AllRouteData
             AllRouteData.Add("fromDate", FromDate.ToString("yyyy-MM-dd"));
             AllRouteData.Add("toDate", ToDate.ToString("yyyy-MM-dd"));
