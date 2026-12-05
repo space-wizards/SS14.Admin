@@ -72,6 +72,7 @@ public static class AdminLogRepository
 
         // Load round/server for the page only after the limit.
         var result = adminLogs.FromSqlRaw(EnumerateParameters(query), values.ToArray())
+            .AsNoTracking()
             .Include(log => log.Round)
             .ThenInclude(round => round.Server);
 
