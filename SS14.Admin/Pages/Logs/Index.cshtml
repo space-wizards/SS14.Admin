@@ -7,7 +7,7 @@
 @{
     ViewData["Title"] = "Admin Logs";
     var prevDisabled = Model.PageIndex == 0 ? "disabled" : "";
-    var nextDisabled = (Model.Items.Count == 0) ? "disabled" : "";
+    var nextDisabled = Model.Items.Count < Model.PerPage ? "disabled" : "";
     var nextPageIdx = Model.PageIndex + 1;
     var prevPageIdx = Model.PageIndex == 1 ? null : (int?) Model.PageIndex - 1;
 }
