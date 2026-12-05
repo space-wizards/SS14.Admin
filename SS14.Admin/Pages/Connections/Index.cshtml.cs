@@ -82,6 +82,9 @@ namespace SS14.Admin.Pages.Connections
             AllRouteData.Add("showWhitelist", showWhitelist.ToString());
             AllRouteData.Add("showFull", showFull.ToString());
             AllRouteData.Add("showPanic", showPanic.ToString());
+            AllRouteData.Add("showBabyJail", showBabyJail.ToString());
+            AllRouteData.Add("showIPChecks", showIPChecks.ToString());
+            AllRouteData.Add("showNoHwid", showNoHwid.ToString());
             AllRouteData.Add("showSet", "true");
 
             IQueryable<ConnectionLog> logQuery = _dbContext.ConnectionLog.Include(c => c.Server);
