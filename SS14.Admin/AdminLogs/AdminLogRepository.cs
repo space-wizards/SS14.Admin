@@ -57,7 +57,7 @@ public static class AdminLogRepository
         SELECT a.admin_log_id, a.date, a.impact, a.json, a.message, a.type, r.round_id, s.server_id, s.name FROM admin_log AS a
             INNER JOIN round AS r ON a.round_id = r.round_id
             INNER JOIN server AS s ON r.server_id = s.server_id
-            {(playerUserId != null ? "INNER JOIN admin_log_player AS p ON p.log_id = a.admin_log_id" : "")}
+            {(playerUserId != null ? "INNER JOIN admin_log_player AS p ON p.round_id = a.round_id AND p.log_id = a.admin_log_id" : "")}
             WHERE
                 {(fromDateValue != null && toDateValue != null ? "a.date BETWEEN #::timestamp with time zone AND #::timestamp with time zone AND" : "")}
                 {(playerUserId != null ? "p.player_user_id = # AND" : "")}
